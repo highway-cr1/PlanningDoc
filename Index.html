@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบติดตามราคายาง แต่ละเดือน และปีงบประมาณ (PDF)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- PDF.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- Google Fonts: Sarabun & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ป้องกัน iOS Safari ซูมอัตโนมัติเมื่อกดช่องกรอกข้อมูล */
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    .dropzone-active {
+      border-color: #059669 !important;
+      background-color: #ecfdf5 !important;
+      transform: scale(1.01);
+    }
+
+    .btn-press {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center shrink-0 border border-white/20">
+          <svg class="w-6 h-6 text-emerald-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">
+            ระบบติดตามราคายาง แต่ละเดือน และปีงบประมาณ (PDF)
+          </h1>
+          <p class="text-xs sm:text-sm text-emerald-100/90 truncate">
+            ดึงชื่อหนังสืออัตโนมัติด้วย PDF.js • จัดเก็บลิงก์/อัปโหลด Google Drive • บันทึกข้อมูลถาวรในเบราว์เซอร์
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="openDriveSettingsBtn" type="button"
+          class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-medium border border-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-200" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm8.58 0H9.43l6.56 11.5h6.86L16.29 3.5zm-1.15 13H6.57L3.14 22.5h15.43l3.43-6H15.14z"/>
+          </svg>
+          <span>ตั้งค่า Google Drive</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="สรุปสถานะงาน">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-slate-500">รายการทั้งหมด</p>
+          <p id="statTotal" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-amber-700">รอดำเนินการ</p>
+          <p id="statPending" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-sky-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-sky-700">กำลังทำ</p>
+          <p id="statInProgress" class="text-2xl sm:text-3xl font-bold text-sky-600 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-emerald-700">เสร็จสิ้น</p>
+          <p id="statDone" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload PDF & Tracking Form Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: PDF Upload & Extraction -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">1</span>
+              อัปโหลดไฟล์ PDF ราคายาง
+            </h2>
+            <span id="pdfStatusBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full"></span>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="dropZone"
+            class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center transition-all cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/40 relative">
+            <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+            <div class="flex flex-col items-center gap-2.5">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm sm:text-base font-semibold text-slate-700">
+                  ลากไฟล์ PDF มาวางที่นี่ หรือ <span class="text-emerald-600 underline">คลิกเลือกไฟล์</span>
+                </p>
+                <p class="text-xs text-slate-500 mt-1">
+                  ระบบจะอ่านข้อความและดึง "ชื่อหนังสือ / เรื่อง" ให้อัตโนมัติ
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected File Info Bar -->
+          <div id="selectedFileBar" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 font-bold text-xs">
+                PDF
+              </div>
+              <div class="min-w-0">
+                <p id="selectedFileName" class="text-sm font-semibold text-slate-800 truncate"></p>
+                <p id="selectedFileMeta" class="text-xs text-slate-500"></p>
+              </div>
+            </div>
+            <button id="clearPdfBtn" type="button" title="ล้างไฟล์ที่เลือก"
+              class="btn-press p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Scanned PDF Warning Banner -->
+          <div id="scannedWarning" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div class="text-xs sm:text-sm text-amber-900">
+              <p class="font-bold">ตรวจพบไฟล์ PDF แบบสแกน (ไม่มีข้อความฝัง)</p>
+              <p class="mt-0.5 text-amber-800">
+                ไม่สามารถดึงข้อความอัตโนมัติได้ กรุณาพิมพ์ <strong>"ชื่อหนังสือ / เรื่อง"</strong> เป็นข้อความ (Text) ในฟอร์มด้านขวาด้วยตนเอง
+              </p>
+            </div>
+          </div>
+
+          <!-- Google Drive Storage Action Box -->
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-emerald-900 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm8.58 0H9.43l6.56 11.5h6.86L16.29 3.5zm-1.15 13H6.57L3.14 22.5h15.43l3.43-6H15.14z"/>
+                </svg>
+                การจัดเก็บไฟล์ PDF บน Google Drive
+              </span>
+              <span id="driveConfigStatus" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200">
+                โหมดแนบลิงก์
+              </span>
+            </div>
+            <p class="text-xs text-emerald-800/90 leading-relaxed">
+              เก็บไฟล์ PDF ต้นฉบับไว้ใน Google Drive แล้วนำลิงก์ไฟล์มาผูกกับรายการ หรือตั้งค่า Client ID เพื่ออัปโหลดตรงจากหน้านี้
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button id="uploadToDriveBtn" type="button"
+                class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>อัปโหลด PDF เข้า Drive</span>
+              </button>
+              <button id="openDriveFolderBtn" type="button"
+                class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-emerald-100/70 text-emerald-800 text-xs font-semibold border border-emerald-300 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                <span>เปิดโฟลเดอร์ Google Drive</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Raw Extracted Text Collapsible -->
+          <details id="rawTextDetails" class="hidden group border border-slate-200 rounded-xl bg-slate-50">
+            <summary class="px-3.5 py-2.5 text-xs font-semibold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+              <span>ดูข้อความทั้งหมดที่ดึงได้จาก PDF</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-3.5 pb-3.5">
+              <textarea id="rawExtractedText" rows="5" readonly
+                class="w-full text-xs bg-white border border-slate-200 rounded-lg p-2.5 text-slate-700 focus:outline-none"></textarea>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Right Column: Tracking Form -->
+      <div class="lg:col-span-7">
+        <form id="trackingForm" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 id="formHeading" class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">2</span>
+              บันทึกข้อมูลติดตามงาน
+            </h2>
+            <button id="cancelEditBtn" type="button" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 cursor-pointer">
+              ยกเลิกการแก้ไข
+            </button>
+          </div>
+
+          <input type="hidden" id="editingId" value="" />
+
+          <!-- ชื่อหนังสือ / เรื่อง (แก้ไขได้ก่อนบันทึก) -->
+          <div>
+            <label for="docTitle" class="block text-sm font-semibold text-slate-700 mb-1">
+              ชื่อหนังสือ / เรื่อง <span class="text-rose-500">*</span>
+              <span class="text-xs font-normal text-slate-500 ml-1">(ตรวจสอบและแก้ไขข้อความได้ก่อนบันทึก)</span>
+            </label>
+            <input id="docTitle" type="text" required
+              placeholder="เช่น ประกาศราคายางพาราประจำเดือนธันวาคม 2569 ปีงบประมาณ 2570"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          </div>
+
+          <!-- เลขที่หนังสือ + เดือน + ปีงบประมาณ -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="docNumber" class="block text-sm font-semibold text-slate-700 mb-1">
+                เลขที่หนังสือ <span class="text-xs font-normal text-slate-400">(ถ้ามี)</span>
+              </label>
+              <input id="docNumber" type="text" placeholder="เช่น กษ 0901/ว 124"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label for="docMonth" class="block text-sm font-semibold text-slate-700 mb-1">
+                ประจำเดือน
+              </label>
+              <select id="docMonth"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                <option value="">-- เลือกเดือน --</option>
+                <option value="ตุลาคม">ตุลาคม</option>
+                <option value="พฤศจิกายน">พฤศจิกายน</option>
+                <option value="ธันวาคม">ธันวาคม</option>
+                <option value="มกราคม">มกราคม</option>
+                <option value="กุมภาพันธ์">กุมภาพันธ์</option>
+                <option value="มีนาคม">มีนาคม</option>
+                <option value="เมษายน">เมษายน</option>
+                <option value="พฤษภาคม">พฤษภาคม</option>
+                <option value="มิถุนายน">มิถุนายน</option>
+                <option value="กรกฎาคม">กรกฎาคม</option>
+                <option value="สิงหาคม">สิงหาคม</option>
+                <option value="กันยายน">กันยายน</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="fiscalYear" class="block text-sm font-semibold text-slate-700 mb-1">
+                ปีงบประมาณ (พ.ศ.)
+              </label>
+              <input id="fiscalYear" type="text" inputmode="numeric" placeholder="เช่น 2570"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+          </div>
+
+          <!-- ผู้รับผิดชอบ + กำหนดส่ง + สถานะงาน -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="assignee" class="block text-sm font-semibold text-slate-700 mb-1">
+                ผู้รับผิดชอบ
+              </label>
+              <input id="assignee" type="text" placeholder="เช่น นายสมชาย ใจดี"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label for="dueDate" class="block text-sm font-semibold text-slate-700 mb-1">
+                กำหนดส่ง
+              </label>
+              <input id="dueDate" type="date"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label for="taskStatus" class="block text-sm font-semibold text-slate-700 mb-1">
+                สถานะงาน
+              </label>
+              <select id="taskStatus"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                <option value="รอดำเนินการ">รอดำเนินการ</option>
+                <option value="กำลังทำ">กำลังทำ</option>
+                <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ลิงก์ Google Drive -->
+          <div>
+            <label for="driveLink" class="block text-sm font-semibold text-slate-700 mb-1">
+              ลิงก์ไฟล์ PDF ใน Google Drive <span class="text-xs font-normal text-slate-400">(ถ้ามี)</span>
+            </label>
+            <input id="driveLink" type="url" placeholder="https://drive.google.com/file/d/..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition" />
+          </div>
+
+          <!-- หมายเหตุ -->
+          <div>
+            <label for="notes" class="block text-sm font-semibold text-slate-700 mb-1">
+              หมายเหตุ
+            </label>
+            <textarea id="notes" rows="2" placeholder="รายละเอียดเพิ่มเติม เช่น ราคายางแผ่นดิบเฉลี่ย / ส่งต่อฝ่ายการเงิน..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition"></textarea>
+          </div>
+
+          <!-- Form Buttons -->
+          <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+            <button id="resetFormBtn" type="button"
+              class="btn-press px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition cursor-pointer">
+              ล้างฟอร์ม
+            </button>
+            <button id="submitFormBtn" type="submit"
+              class="btn-press inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span id="submitBtnText">บันทึกรายการ</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tracking List / Table Section -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Toolbar: Search, Filters & Exports -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">รายการติดตามราคายางและเอกสาร PDF</h2>
+            <p class="text-xs text-slate-500">เปลี่ยนสถานะงานได้ทันที • ข้อมูลบันทึกอัตโนมัติในเครื่อง (localStorage)</p>
+          </div>
+
+          <!-- Export Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="exportCsvBtn" type="button"
+              class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              ส่งออก CSV
+            </button>
+            <button id="exportJsonBtn" type="button"
+              class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              ส่งออก JSON
+            </button>
+            <button id="exportTxtBtn" type="button"
+              class="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              โหลดรายชื่อหนังสือ (.txt)
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="searchInput" type="search"
+              placeholder="ค้นหาชื่อหนังสือ, เลขที่หนังสือ, ผู้รับผิดชอบ, เดือน, หมายเหตุ..."
+              class="w-full pl-10 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+          </div>
+
+          <div class="sm:col-span-3">
+            <select id="filterStatus"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ทั้งหมด">สถานะ: ทั้งหมด</option>
+              <option value="รอดำเนินการ">รอดำเนินการ</option>
+              <option value="กำลังทำ">กำลังทำ</option>
+              <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-3">
+            <select id="filterFiscalYear"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="ทั้งหมด">ปีงบประมาณ: ทั้งหมด</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Table View -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+              <th class="py-3.5 px-4 w-12 text-center">#</th>
+              <th class="py-3.5 px-4 min-w-[240px]">ชื่อหนังสือ / เรื่อง</th>
+              <th class="py-3.5 px-4">เลขที่ / งวดเดือน-ปีงบฯ</th>
+              <th class="py-3.5 px-4">ผู้รับผิดชอบ</th>
+              <th class="py-3.5 px-4">กำหนดส่ง</th>
+              <th class="py-3.5 px-4">สถานะงาน</th>
+              <th class="py-3.5 px-4 text-right">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Card View -->
+      <div id="mobileCardList" class="md:hidden divide-y divide-slate-100"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <p class="text-base font-semibold text-slate-700">ไม่พบรายการที่ค้นหา</p>
+        <p class="text-sm text-slate-500 mt-1">ลองเปลี่ยนคำค้นหา ตัวกรองสถานะ หรืออัปโหลดไฟล์ PDF ใหม่ด้านบน</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-800">ยืนยันการลบรายการ</h3>
+          <p id="deleteModalText" class="text-sm text-slate-600 mt-1">คุณต้องการลบรายการนี้ใช่หรือไม่?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelDeleteBtn" type="button" class="btn-press px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+          ยกเลิก
+        </button>
+        <button id="confirmDeleteBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold cursor-pointer">
+          ลบรายการ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Drive Settings Modal -->
+  <div id="driveModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7.71 3.5L1.15 15l3.43 6 6.55-11.5L7.71 3.5zm8.58 0H9.43l6.56 11.5h6.86L16.29 3.5zm-1.15 13H6.57L3.14 22.5h15.43l3.43-6H15.14z"/>
+          </svg>
+          ตั้งค่าการจัดเก็บไฟล์บน Google Drive
+        </h3>
+        <button id="closeDriveModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <label for="driveFolderUrlInput" class="block font-semibold text-slate-700 mb-1">
+            ลิงก์โฟลเดอร์ Google Drive กลาง (สำหรับเปิดอัปโหลด)
+          </label>
+          <input id="driveFolderUrlInput" type="url" placeholder="https://drive.google.com/drive/folders/..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-xs text-slate-500 mt-1">หากเว้นว่าง ปุ่ม "เปิดโฟลเดอร์ Google Drive" จะเปิดหน้าหลักของ Google Drive</p>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 space-y-3">
+          <p class="font-bold text-slate-800">เชื่อมต่ออัปโหลดตรงผ่าน Google Drive API (ทางเลือก)</p>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            หากต้องการกดอัปโหลดไฟล์ PDF จากหน้าเว็บเข้า Google Drive โดยอัตโนมัติ ให้สร้าง OAuth 2.0 Client ID (Web Application) ใน Google Cloud Console และเปิดใช้งาน Google Drive API แล้วนำ Client ID มาวางด้านล่าง
+          </p>
+          <div>
+            <label for="driveClientIdInput" class="block font-semibold text-slate-700 mb-1">
+              Google OAuth Client ID
+            </label>
+            <input id="driveClientIdInput" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="driveFolderIdInput" class="block font-semibold text-slate-700 mb-1">
+              Google Drive Folder ID <span class="text-xs font-normal text-slate-400">(ถ้าต้องการเจาะจงโฟลเดอร์)</span>
+            </label>
+            <input id="driveFolderIdInput" type="text" placeholder="เช่น 1AbCdEfGhIjKlMnOpQrStUvWxYz"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="cancelDriveModalBtn" type="button" class="btn-press px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+          ปิด
+        </button>
+        <button id="saveDriveSettingsBtn" type="button" class="btn-press px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+          บันทึกการตั้งค่า
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ตั้งค่า PDF.js Worker
+      if (typeof pdfjsLib !== 'undefined') {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const STORAGE_KEY = 'rubber_price_pdf_tracker_v1';
+      const DRIVE_SETTINGS_KEY = 'rubber_price_drive_settings_v1';
+
+      const THAI_MONTHS = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+
+      // ข้อมูลตัวอย่างเริ่มต้น (แสดงเฉพาะครั้งแรกที่ยังไม่มีข้อมูลใน localStorage)
+      const DEFAULT_RECORDS = [
+        {
+          id: 'sample-1',
+          docTitle: 'ประกาศราคายางพาราอ้างอิงประจำเดือนตุลาคม 2569 (ปีงบประมาณ 2570)',
+          docNumber: 'กยท 0402/ว 108',
+          docMonth: 'ตุลาคม',
+          fiscalYear: '2570',
+          assignee: 'ฝ่ายวิเคราะห์ตลาด',
+          dueDate: '2026-11-05',
+          status: 'เสร็จสิ้น',
+          driveLink: 'https://drive.google.com/',
+          notes: 'จัดเก็บไฟล์ PDF และสรุปราคายางแผ่นดิบรมควันชั้น 3 เรียบร้อย',
+          fileName: 'rubber_price_oct_2569.pdf',
+          createdAt: '2026-10-31T09:00:00.000Z'
+        },
+        {
+          id: 'sample-2',
+          docTitle: 'รายงานสรุปราคายางพาราเฉลี่ยรายเดือน พฤศจิกายน 2569',
+          docNumber: 'กยท 0402/ว 215',
+          docMonth: 'พฤศจิกายน',
+          fiscalYear: '2570',
+          assignee: 'คุณวิภาดา',
+          dueDate: '2026-12-10',
+          status: 'กำลังทำ',
+          driveLink: '',
+          notes: 'อยู่ระหว่างตรวจสอบตัวเลขน้ำยางสดประจำสัปดาห์ที่ 4',
+          fileName: 'rubber_price_nov_2569.pdf',
+          createdAt: '2026-12-01T10:30:00.000Z'
+        },
+        {
+          id: 'sample-3',
+          docTitle: 'หนังสือแจ้งปรับปรุงเกณฑ์ราคายางพารา ปีงบประมาณ 2570 (ไตรมาส 1)',
+          docNumber: 'กษ 0905/1420',
+          docMonth: 'ธันวาคม',
+          fiscalYear: '2570',
+          assignee: 'คุณสมชาย',
+          dueDate: '2026-12-20',
+          status: 'รอดำเนินการ',
+          driveLink: '',
+          notes: 'รออัปโหลดเอกสารฉบับลงนามเข้า Google Drive',
+          fileName: '',
+          createdAt: '2026-12-03T14:15:00.000Z'
+        }
+      ];
+
+      // State
+      let records = [];
+      let driveSettings = { folderUrl: 'https://drive.google.com/', clientId: '', folderId: '' };
+      let currentPdfFile = null;
+      let pendingDeleteId = null;
+      let gisLoaded = false;
+
+      // DOM Elements
+      const els = {
+        dropZone: document.getElementById('dropZone'),
+        pdfFileInput: document.getElementById('pdfFileInput'),
+        pdfStatusBadge: document.getElementById('pdfStatusBadge'),
+        selectedFileBar: document.getElementById('selectedFileBar'),
+        selectedFileName: document.getElementById('selectedFileName'),
+        selectedFileMeta: document.getElementById('selectedFileMeta'),
+        clearPdfBtn: document.getElementById('clearPdfBtn'),
+        scannedWarning: document.getElementById('scannedWarning'),
+        rawTextDetails: document.getElementById('rawTextDetails'),
+        rawExtractedText: document.getElementById('rawExtractedText'),
+        uploadToDriveBtn: document.getElementById('uploadToDriveBtn'),
+        openDriveFolderBtn: document.getElementById('openDriveFolderBtn'),
+        driveConfigStatus: document.getElementById('driveConfigStatus'),
+
+        trackingForm: document.getElementById('trackingForm'),
+        formHeading: document.getElementById('formHeading'),
+        editingId: document.getElementById('editingId'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+        docTitle: document.getElementById('docTitle'),
+        docNumber: document.getElementById('docNumber'),
+        docMonth: document.getElementById('docMonth'),
+        fiscalYear: document.getElementById('fiscalYear'),
+        assignee: document.getElementById('assignee'),
+        dueDate: document.getElementById('dueDate'),
+        taskStatus: document.getElementById('taskStatus'),
+        driveLink: document.getElementById('driveLink'),
+        notes: document.getElementById('notes'),
+        resetFormBtn: document.getElementById('resetFormBtn'),
+        submitBtnText: document.getElementById('submitBtnText'),
+
+        statTotal: document.getElementById('statTotal'),
+        statPending: document.getElementById('statPending'),
+        statInProgress: document.getElementById('statInProgress'),
+        statDone: document.getElementById('statDone'),
+
+        searchInput: document.getElementById('searchInput'),
+        filterStatus: document.getElementById('filterStatus'),
+        filterFiscalYear: document.getElementById('filterFiscalYear'),
+        desktopTableBody: document.getElementById('desktopTableBody'),
+        mobileCardList: document.getElementById('mobileCardList'),
+        emptyState: document.getElementById('emptyState'),
+
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        exportTxtBtn: document.getElementById('exportTxtBtn'),
+
+        deleteModal: document.getElementById('deleteModal'),
+        deleteModalText: document.getElementById('deleteModalText'),
+        cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
+        confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
+
+        openDriveSettingsBtn: document.getElementById('openDriveSettingsBtn'),
+        driveModal: document.getElementById('driveModal'),
+        closeDriveModalBtn: document.getElementById('closeDriveModalBtn'),
+        cancelDriveModalBtn: document.getElementById('cancelDriveModalBtn'),
+        saveDriveSettingsBtn: document.getElementById('saveDriveSettingsBtn'),
+        driveFolderUrlInput: document.getElementById('driveFolderUrlInput'),
+        driveClientIdInput: document.getElementById('driveClientIdInput'),
+        driveFolderIdInput: document.getElementById('driveFolderIdInput'),
+
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // Safe localStorage helpers
+      function loadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            records = Array.isArray(parsed) ? parsed : [];
+          } else {
+            records = DEFAULT_RECORDS.slice();
+            saveStorage();
+          }
+        } catch (err) {
+          records = DEFAULT_RECORDS.slice();
+        }
+
+        try {
+          const rawDrive = localStorage.getItem(DRIVE_SETTINGS_KEY);
+          if (rawDrive) {
+            driveSettings = Object.assign(driveSettings, JSON.parse(rawDrive));
+          }
+        } catch (err) {
+          // ignore
+        }
+        updateDriveStatusBadge();
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          showToast('ไม่สามารถบันทึกข้อมูลลง localStorage ได้', 'error');
+        }
+      }
+
+      function saveDriveSettings() {
+        try {
+          localStorage.setItem(DRIVE_SETTINGS_KEY, JSON.stringify(driveSettings));
+        } catch (err) {
+          // ignore
+        }
+        updateDriveStatusBadge();
+      }
+
+      function updateDriveStatusBadge() {
+        if (driveSettings.clientId && driveSettings.clientId.trim()) {
+          els.driveConfigStatus.textContent = 'พร้อมอัปโหลด API';
+          els.driveConfigStatus.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
+        } else {
+          els.driveConfigStatus.textContent = 'โหมดแนบลิงก์';
+          els.driveConfigStatus.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200';
+        }
+      }
+
+      // Toast Notification
+      function showToast(message, type) {
+        const colors = {
+          success: 'bg-emerald-700 text-white border-emerald-800',
+          warning: 'bg-amber-600 text-white border-amber-700',
+          error: 'bg-rose-600 text-white border-rose-700',
+          info: 'bg-slate-800 text-white border-slate-900'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type || 'info']}`;
+        toast.textContent = message;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      }
+
+      // Escape HTML to prevent XSS
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Format file size
+      function formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+
+      // Format Thai date display
+      function formatDateDisplay(isoDate) {
+        if (!isoDate) return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const y = parseInt(parts[0], 10) + 543;
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+        return `${d}/${m}/${y}`;
+      }
+
+      // PDF.js Text Extraction
+      async function handlePdfFile(file) {
+        if (!file) return;
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          showToast('กรุณาเลือกไฟล์นามสกุล .pdf เท่านั้น', 'error');
+          return;
+        }
+
+        currentPdfFile = file;
+        els.selectedFileName.textContent = file.name;
+        els.selectedFileMeta.textContent = `ขนาด ${formatBytes(file.size)} • กำลังอ่านไฟล์...`;
+        els.selectedFileBar.classList.remove('hidden');
+        els.scannedWarning.classList.add('hidden');
+        setPdfBadge('กำลังอ่าน PDF...', 'bg-sky-100 text-sky-700');
+
+        if (typeof pdfjsLib === 'undefined') {
+          setPdfBadge('ไม่พบ PDF.js', 'bg-rose-100 text-rose-700');
+          showToast('ไม่สามารถโหลดไลบรารี PDF.js ได้ กรุณาตรวจสอบอินเทอร์เน็ต', 'error');
+          return;
+        }
+
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const totalPages = pdf.numPages;
+          const pagesToRead = Math.min(totalPages, 3);
+          let combinedText = '';
+
+          for (let pageNum = 1; pageNum <= pagesToRead; pageNum++) {
+            const page = await pdf.getPage(pageNum);
+            const textContent = await page.getTextContent();
+            const pageLines = reconstructLines(textContent.items);
+            combinedText += pageLines + '\n';
+          }
+
+          const cleanText = combinedText.replace(/\s+/g, ' ').trim();
+          els.selectedFileMeta.textContent = `ขนาด ${formatBytes(file.size)} • ${totalPages} หน้า`;
+
+          if (cleanText.length < 15) {
+            // กรณีไฟล์สแกน (ไม่มีข้อความฝัง)
+            els.scannedWarning.classList.remove('hidden');
+            els.rawTextDetails.classList.add('hidden');
+            els.rawExtractedText.value = '';
+            setPdfBadge('ไฟล์สแกน (กรอกชื่อเอง)', 'bg-amber-100 text-amber-800');
+            if (!els.docTitle.value.trim()) {
+              els.docTitle.value = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+            }
+            els.docTitle.focus();
+            showToast('ไม่พบข้อความฝังใน PDF กรุณากรอกชื่อหนังสือเอง', 'warning');
+          } else {
+            // ดึงข้อความสำเร็จ
+            els.scannedWarning.classList.add('hidden');
+            els.rawExtractedText.value = combinedText.trim();
+            els.rawTextDetails.classList.remove('hidden');
+
+            const extracted = parseThaiDocumentMetadata(combinedText, file.name);
+            els.docTitle.value = extracted.title;
+            if (extracted.docNumber && !els.docNumber.value.trim()) {
+              els.docNumber.value = extracted.docNumber;
+            }
+            if (extracted.month && !els.docMonth.value) {
+              els.docMonth.value = extracted.month;
+            }
+            if (extracted.fiscalYear && !els.fiscalYear.value.trim()) {
+              els.fiscalYear.value = extracted.fiscalYear;
+            }
+
+            setPdfBadge('ดึงข้อความสำเร็จ', 'bg-emerald-100 text-emerald-800');
+            showToast('ดึงชื่อหนังสือจาก PDF เรียบร้อย แก้ไขได้ก่อนบันทึก', 'success');
+          }
+        } catch (err) {
+          console.error(err);
+          setPdfBadge('อ่านไฟล์ไม่สำเร็จ', 'bg-rose-100 text-rose-700');
+          els.scannedWarning.classList.remove('hidden');
+          showToast('เกิดข้อผิดพลาดในการอ่านไฟล์ PDF กรุณากรอกชื่อหนังสือเอง', 'error');
+        }
+      }
+
+      // จัดเรียงข้อความตามบรรทัด (พิกัด Y) จาก PDF.js textContent
+      function reconstructLines(items) {
+        if (!items || !items.length) return '';
+        const linesMap = [];
+        items.forEach((item) => {
+          const text = item.str;
+          if (!text || !text.trim()) return;
+          const y = Math.round(item.transform[5] / 4) * 4;
+          const x = item.transform[4];
+          let lineObj = linesMap.find((l) => Math.abs(l.y - y) <= 5);
+          if (!lineObj) {
+            lineObj = { y, chunks: [] };
+            linesMap.push(lineObj);
+          }
+          lineObj.chunks.push({ x, text });
+        });
+
+        linesMap.sort((a, b) => b.y - a.y);
+        return linesMap
+          .map((l) => {
+            l.chunks.sort((a, b) => a.x - b.x);
+            return l.chunks.map((c) => c.text).join(' ').replace(/\s+/g, ' ').trim();
+          })
+          .filter(Boolean)
+          .join('\n');
+      }
+
+      // วิเคราะห์ชื่อหนังสือ / เรื่อง, เลขที่หนังสือ, เดือน และปีงบประมาณ จากข้อความ PDF
+      function parseThaiDocumentMetadata(rawText, fallbackFileName) {
+        const lines = rawText
+          .split('\n')
+          .map((l) => l.trim())
+          .filter((l) => l.length > 2);
+
+        let title = '';
+        let docNumber = '';
+        let month = '';
+        let fiscalYear = '';
+
+        // 1. หา "เรื่อง ..."
+        for (let i = 0; i < lines.length; i++) {
+          const match = lines[i].match(/^เรื่อง\s*[:：]?\s*(.+)$/);
+          if (match && match[1]) {
+            title = match[1].trim();
+            // ถัดไปอีกบรรทัดอาจเป็นส่วนต่อของชื่อเรื่อง (ก่อนถึงคำว่า เรียน)
+            if (lines[i + 1] && !/^(เรียน|อ้างถึง|สิ่งที่ส่งมาด้วย|ตามที่)/.test(lines[i + 1])) {
+              title += ' ' + lines[i + 1].trim();
+            }
+            break;
+          }
+        }
+
+        // ถ้าไม่เจอคำว่า "เรื่อง" ให้หาบรรทัดที่มีคำว่า ราคายาง / ยางพารา / ประกาศ / รายงาน
+        if (!title) {
+          const keywordLine = lines.find((l) => /(ราคายาง|ยางพารา|ประกาศ|รายงานสรุป|หนังสือ)/.test(l) && l.length >= 10);
+          title = keywordLine || lines[0] || fallbackFileName.replace(/\.pdf$/i, '');
+        }
+
+        // 2. หาเลขที่หนังสือ (เช่น ที่ กษ 0901/ว 124)
+        const docNumMatch = rawText.match(/(?:ที่|เลขที่)\s+([ก-ฮ]{1,4}\s*\d{2,5}(?:\/[ก-ฮ\s]*\d+)?)/);
+        if (docNumMatch && docNumMatch[1]) {
+          docNumber = docNumMatch[1].trim();
+        }
+
+        // 3. หาเดือนภาษาไทย
+        for (const m of THAI_MONTHS) {
+          if (rawText.includes(m)) {
+            month = m;
+            break;
+          }
+        }
+
+        // 4. หาปีงบประมาณ (256x - 257x)
+        const fyMatch = rawText.match(/ปีงบประมาณ\s*(?:พ\.ศ\.\s*)?(25\d{2})/) || rawText.match(/(?:พ\.ศ\.|ประจำปี)\s*(25\d{2})/);
+        if (fyMatch && fyMatch[1]) {
+          fiscalYear = fyMatch[1];
+        }
+
+        return {
+          title: title.slice(0, 220),
+          docNumber,
+          month,
+          fiscalYear
+        };
+      }
+
+      function setPdfBadge(text, className) {
+        els.pdfStatusBadge.textContent = text;
+        els.pdfStatusBadge.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${className}`;
+        els.pdfStatusBadge.classList.remove('hidden');
+      }
+
+      function clearPdfSelection() {
+        currentPdfFile = null;
+        els.pdfFileInput.value = '';
+        els.selectedFileBar.classList.add('hidden');
+        els.pdfStatusBadge.classList.add('hidden');
+        els.scannedWarning.classList.add('hidden');
+        els.rawTextDetails.classList.add('hidden');
+        els.rawExtractedText.value = '';
+      }
+
+      // Google Drive Direct Upload (ผ่าน Google Identity Services + Drive API v3)
+      function loadGisScript(callback) {
+        if (gisLoaded || (window.google && window.google.accounts)) {
+          gisLoaded = true;
+          callback();
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          gisLoaded = true;
+          callback();
+        };
+        script.onerror = () => {
+          showToast('ไม่สามารถโหลดบริการยืนยันตัวตนของ Google ได้', 'error');
+        };
+        document.head.appendChild(script);
+      }
+
+      function uploadCurrentPdfToDrive() {
+        if (!currentPdfFile) {
+          showToast('กรุณาเลือกไฟล์ PDF ก่อนอัปโหลดเข้า Google Drive', 'warning');
+          return;
+        }
+        const clientId = (driveSettings.clientId || '').trim();
+        if (!clientId) {
+          showToast('กรุณาตั้งค่า Google OAuth Client ID หรือเปิดโฟลเดอร์เพื่ออัปโหลดเอง', 'info');
+          openDriveModal();
+          return;
+        }
+
+        showToast('กำลังเชื่อมต่อ Google Drive...', 'info');
+        loadGisScript(() => {
+          try {
+            const tokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: 'https://www.googleapis.com/auth/drive.file',
+              callback: async (tokenResponse) => {
+                if (tokenResponse.error || !tokenResponse.access_token) {
+                  showToast('ไม่ได้รับสิทธิ์เข้าถึง Google Drive', 'error');
+                  return;
+                }
+                await performDriveMultipartUpload(tokenResponse.access_token, currentPdfFile);
+              }
+            });
+            tokenClient.requestAccessToken({ prompt: '' });
+          } catch (err) {
+            showToast('การเชื่อมต่อ Google Drive ขัดข้อง กรุณาตรวจสอบ Client ID', 'error');
+          }
+        });
+      }
+
+      async function performDriveMultipartUpload(accessToken, file) {
+        try {
+          setPdfBadge('กำลังอัปโหลดขึ้น Drive...', 'bg-sky-100 text-sky-700');
+          const metadata = {
+            name: file.name,
+            mimeType: 'application/pdf'
+          };
+          if (driveSettings.folderId && driveSettings.folderId.trim()) {
+            metadata.parents = [driveSettings.folderId.trim()];
+          }
+
+          const form = new FormData();
+          form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+          form.append('file', file);
+
+          const res = await fetch(
+            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',
+            {
+              method: 'POST',
+              headers: { Authorization: 'Bearer ' + accessToken },
+              body: form
+            }
+          );
+
+          if (!res.ok) {
+            throw new Error('Drive API error: ' + res.status);
+          }
+
+          const data = await res.json();
+          if (data.webViewLink) {
+            els.driveLink.value = data.webViewLink;
+          }
+          setPdfBadge('อัปโหลดขึ้น Drive แล้ว', 'bg-emerald-100 text-emerald-800');
+          showToast('อัปโหลด PDF เข้า Google Drive และแนบลิงก์ให้แล้ว!', 'success');
+        } catch (err) {
+          console.error(err);
+          setPdfBadge('อัปโหลดไม่สำเร็จ', 'bg-rose-100 text-rose-700');
+          showToast('อัปโหลดไม่สำเร็จ กรุณาอัปโหลดผ่านโฟลเดอร์ Drive แล้ววางลิงก์แทน', 'error');
+        }
+      }
+
+      // Form Submit (Create / Update)
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        const title = els.docTitle.value.trim();
+        if (!title) {
+          showToast('กรุณากรอก "ชื่อหนังสือ / เรื่อง"', 'warning');
+          els.docTitle.focus();
+          return;
+        }
+
+        const editId = els.editingId.value;
+        const payload = {
+          docTitle: title,
+          docNumber: els.docNumber.value.trim(),
+          docMonth: els.docMonth.value,
+          fiscalYear: els.fiscalYear.value.trim(),
+          assignee: els.assignee.value.trim(),
+          dueDate: els.dueDate.value,
+          status: els.taskStatus.value,
+          driveLink: els.driveLink.value.trim(),
+          notes: els.notes.value.trim(),
+          fileName: currentPdfFile ? currentPdfFile.name : ''
+        };
+
+        if (editId) {
+          const idx = records.findIndex((r) => r.id === editId);
+          if (idx !== -1) {
+            records[idx] = {
+              ...records[idx],
+              ...payload,
+              fileName: payload.fileName || records[idx].fileName
+            };
+            showToast('อัปเดตรายการเรียบร้อยแล้ว', 'success');
+          }
+        } else {
+          records.unshift({
+            id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            ...payload,
+            createdAt: new Date().toISOString()
+          });
+          showToast('บันทึกรายการติดตามงานเรียบร้อยแล้ว', 'success');
+        }
+
+        saveStorage();
+        resetForm();
+        renderAll();
+      }
+
+      function resetForm() {
+        els.trackingForm.reset();
+        els.editingId.value = '';
+        els.formHeading.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">2</span>
+          บันทึกข้อมูลติดตามงาน
+        `;
+        els.submitBtnText.textContent = 'บันทึกรายการ';
+        els.cancelEditBtn.classList.add('hidden');
+        clearPdfSelection();
+      }
+
+      function startEditRecord(id) {
+        const rec = records.find((r) => r.id === id);
+        if (!rec) return;
+        els.editingId.value = rec.id;
+        els.docTitle.value = rec.docTitle || '';
+        els.docNumber.value = rec.docNumber || '';
+        els.docMonth.value = rec.docMonth || '';
+        els.fiscalYear.value = rec.fiscalYear || '';
+        els.assignee.value = rec.assignee || '';
+        els.dueDate.value = rec.dueDate || '';
+        els.taskStatus.value = rec.status || 'รอดำเนินการ';
+        els.driveLink.value = rec.driveLink || '';
+        els.notes.value = rec.notes || '';
+
+        els.formHeading.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm font-bold">✎</span>
+          แก้ไขรายการติดตามงาน
+        `;
+        els.submitBtnText.textContent = 'บันทึกการแก้ไข';
+        els.cancelEditBtn.classList.remove('hidden');
+        els.trackingForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        els.docTitle.focus();
+      }
+
+      // Status Change & Delete
+      function updateRecordStatus(id, newStatus) {
+        const rec = records.find((r) => r.id === id);
+        if (!rec) return;
+        rec.status = newStatus;
+        saveStorage();
+        renderAll();
+        showToast(`เปลี่ยนสถานะเป็น "${newStatus}" แล้ว`, 'success');
+      }
+
+      function promptDeleteRecord(id) {
+        const rec = records.find((r) => r.id === id);
+        if (!rec) return;
+        pendingDeleteId = id;
+        els.deleteModalText.textContent = `ต้องการลบรายการ "${rec.docTitle}" ใช่หรือไม่?`;
+        els.deleteModal.classList.remove('hidden');
+      }
+
+      function confirmDelete() {
+        if (!pendingDeleteId) return;
+        records = records.filter((r) => r.id !== pendingDeleteId);
+        if (els.editingId.value === pendingDeleteId) {
+          resetForm();
+        }
+        pendingDeleteId = null;
+        els.deleteModal.classList.add('hidden');
+        saveStorage();
+        renderAll();
+        showToast('ลบรายการเรียบร้อยแล้ว', 'info');
+      }
+
+      // Rendering
+      function getStatusBadgeClasses(status) {
+        switch (status) {
+          case 'เสร็จสิ้น':
+            return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          case 'กำลังทำ':
+            return 'bg-sky-50 text-sky-700 border-sky-200';
+          default:
+            return 'bg-amber-50 text-amber-700 border-amber-200';
+        }
+      }
+
+      function getFilteredRecords() {
+        const q = els.searchInput.value.trim().toLowerCase();
+        const statusFilter = els.filterStatus.value;
+        const fyFilter = els.filterFiscalYear.value;
+
+        return records.filter((r) => {
+          if (statusFilter !== 'ทั้งหมด' && r.status !== statusFilter) return false;
+          if (fyFilter !== 'ทั้งหมด' && (r.fiscalYear || '') !== fyFilter) return false;
+          if (!q) return true;
+          const haystack = [
+            r.docTitle,
+            r.docNumber,
+            r.docMonth,
+            r.fiscalYear,
+            r.assignee,
+            r.notes,
+            r.fileName
+          ]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderFiscalYearOptions() {
+        const current = els.filterFiscalYear.value;
+        const years = Array.from(
+          new Set(records.map((r) => r.fiscalYear).filter((y) => y && y.trim() !== ''))
+        ).sort((a, b) => b.localeCompare(a));
+
+        els.filterFiscalYear.innerHTML = '<option value="ทั้งหมด">ปีงบประมาณ: ทั้งหมด</option>';
+        years.forEach((y) => {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = `ปีงบประมาณ ${y}`;
+          els.filterFiscalYear.appendChild(opt);
+        });
+        if (years.includes(current)) {
+          els.filterFiscalYear.value = current;
+        }
+      }
+
+      function renderStats() {
+        els.statTotal.textContent = records.length;
+        els.statPending.textContent = records.filter((r) => r.status === 'รอดำเนินการ').length;
+        els.statInProgress.textContent = records.filter((r) => r.status === 'กำลังทำ').length;
+        els.statDone.textContent = records.filter((r) => r.status === 'เสร็จสิ้น').length;
+      }
+
+      function renderAll() {
+        renderStats();
+        renderFiscalYearOptions();
+        const filtered = getFilteredRecords();
+
+        els.desktopTableBody.innerHTML = '';
+        els.mobileCardList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          els.emptyState.classList.remove('hidden');
+          return;
+        }
+        els.emptyState.classList.add('hidden');
+
+        filtered.forEach((rec, index) => {
+          const statusClass = getStatusBadgeClasses(rec.status);
+          const periodLabel = [
+            rec.docMonth ? `เดือน${rec.docMonth}` : '',
+            rec.fiscalYear ? `ปีงบฯ ${rec.fiscalYear}` : ''
+          ]
+            .filter(Boolean)
+            .join(' • ');
+
+          const driveBtnHtml = rec.driveLink
+            ? `<a href="${escapeHtml(rec.driveLink)}" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-md border border-emerald-200 mt-1">
+                 เปิดไฟล์ Drive ↗
+               </a>`
+            : '';
+
+          // Desktop Row
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50/80 transition';
+          tr.innerHTML = `
+            <td class="py-3.5 px-4 text-center text-slate-400 font-medium">${index + 1}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800 leading-snug">${escapeHtml(rec.docTitle)}</div>
+              ${rec.notes ? `<div class="text-xs text-slate-500 mt-1">${escapeHtml(rec.notes)}</div>` : ''}
+              ${driveBtnHtml}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="text-slate-800 font-medium">${rec.docNumber ? escapeHtml(rec.docNumber) : '-'}</div>
+              ${periodLabel ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(periodLabel)}</div>` : ''}
+            </td>
+            <td class="py-3.5 px-4 text-slate-700">${rec.assignee ? escapeHtml(rec.assignee) : '-'}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-slate-700">${formatDateDisplay(rec.dueDate)}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <select data-status-id="${escapeHtml(rec.id)}"
+                class="status-select text-xs font-bold rounded-full px-3 py-1.5 border cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${statusClass}">
+                <option value="รอดำเนินการ" ${rec.status === 'รอดำเนินการ' ? 'selected' : ''}>รอดำเนินการ</option>
+                <option value="กำลังทำ" ${rec.status === 'กำลังทำ' ? 'selected' : ''}>กำลังทำ</option>
+                <option value="เสร็จสิ้น" ${rec.status === 'เสร็จสิ้น' ? 'selected' : ''}>เสร็จสิ้น</option>
+              </select>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-edit-id="${escapeHtml(rec.id)}"
+                  class="edit-btn p-2 rounded-lg text-slate-500 hover:text-sky-600 hover:bg-sky-50 transition cursor-pointer" title="แก้ไข">
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button type="button" data-delete-id="${escapeHtml(rec.id)}"
+                  class="delete-btn p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="ลบ">
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          `;
+          els.desktopTableBody.appendChild(tr);
+
+          // Mobile Card
+          const card = document.createElement('div');
+          card.className = 'p-4 space-y-2.5';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-xs font-bold text-slate-400">#${index + 1}</span>
+                <h3 class="text-sm font-bold text-slate-800 leading-snug mt-0.5">${escapeHtml(rec.docTitle)}</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-id="${escapeHtml(rec.id)}" class="edit-btn p-1.5 rounded-lg text-slate-500 hover:bg-sky-50 hover:text-sky-600 cursor-pointer" title="แก้ไข">
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button type="button" data-delete-id="${escapeHtml(rec.id)}" class="delete-btn p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer" title="ลบ">
+                  <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5">
+              <div><span class="text-slate-400">เลขที่:</span> ${rec.docNumber ? escapeHtml(rec.docNumber) : '-'}</div>
+              <div><span class="text-slate-400">กำหนดส่ง:</span> ${formatDateDisplay(rec.dueDate)}</div>
+              <div><span class="text-slate-400">งวด:</span> ${periodLabel ? escapeHtml(periodLabel) : '-'}</div>
+              <div><span class="text-slate-400">ผู้รับผิดชอบ:</span> ${rec.assignee ? escapeHtml(rec.assignee) : '-'}</div>
+            </div>
+
+            ${rec.notes ? `<p class="text-xs text-slate-600">${escapeHtml(rec.notes)}</p>` : ''}
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <select data-status-id="${escapeHtml(rec.id)}"
+                class="status-select text-xs font-bold rounded-full px-3 py-1.5 border cursor-pointer ${statusClass}">
+                <option value="รอดำเนินการ" ${rec.status === 'รอดำเนินการ' ? 'selected' : ''}>รอดำเนินการ</option>
+                <option value="กำลังทำ" ${rec.status === 'กำลังทำ' ? 'selected' : ''}>กำลังทำ</option>
+                <option value="เสร็จสิ้น" ${rec.status === 'เสร็จสิ้น' ? 'selected' : ''}>เสร็จสิ้น</option>
+              </select>
+              ${driveBtnHtml}
+            </div>
+          `;
+          els.mobileCardList.appendChild(card);
+        });
+      }
+
+      // Export Helpers
+      function triggerDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportCsv() {
+        const data = getFilteredRecords();
+        if (!data.length) {
+          showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warning');
+          return;
+        }
+        const headers = [
+          'ลำดับ', 'ชื่อหนังสือ/เรื่อง', 'เลขที่หนังสือ', 'เดือน', 'ปีงบประมาณ',
+          'ผู้รับผิดชอบ', 'กำหนดส่ง', 'สถานะงาน', 'ลิงก์ Google Drive', 'หมายเหตุ'
+        ];
+        const escapeCsv = (val) => '"' + String(val || '').replace(/"/g, '""') + '"';
+        const rows = data.map((r, i) => [
+          i + 1,
+          r.docTitle,
+          r.docNumber,
+          r.docMonth,
+          r.fiscalYear,
+          r.assignee,
+          r.dueDate,
+          r.status,
+          r.driveLink,
+          r.notes
+        ].map(escapeCsv).join(','));
+
+        // ใส่ UTF-8 BOM (\uFEFF) เพื่อให้ Excel เปิดภาษาไทยได้ถูกต้อง
+        const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\r\n');
+        triggerDownload(csvContent, `rubber_price_tracking_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+        showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
+      }
+
+      function exportJson() {
+        const data = getFilteredRecords();
+        if (!data.length) {
+          showToast('ไม่มีข้อมูลสำหรับส่งออก', 'warning');
+          return;
+        }
+        const jsonContent = JSON.stringify(data, null, 2);
+        triggerDownload(jsonContent, `rubber_price_tracking_${new Date().toISOString().slice(0, 10)}.json`, 'application/json;charset=utf-8;');
+        showToast('ส่งออกไฟล์ JSON เรียบร้อยแล้ว', 'success');
+      }
+
+      function exportTitlesTxt() {
+        const data = getFilteredRecords();
+        if (!data.length) {
+          showToast('ไม่มีรายชื่อหนังสือสำหรับดาวน์โหลด', 'warning');
+          return;
+        }
+        const lines = data.map((r, i) => `${i + 1}. ${r.docTitle}`);
+        const txtContent = lines.join('\r\n');
+        triggerDownload(txtContent, `rubber_doc_titles_${new Date().toISOString().slice(0, 10)}.txt`, 'text/plain;charset=utf-8;');
+        showToast('ดาวน์โหลดรายการชื่อหนังสือ (.txt) เรียบร้อยแล้ว', 'success');
+      }
+
+      // Drive Settings Modal
+      function openDriveModal() {
+        els.driveFolderUrlInput.value = driveSettings.folderUrl || '';
+        els.driveClientIdInput.value = driveSettings.clientId || '';
+        els.driveFolderIdInput.value = driveSettings.folderId || '';
+        els.driveModal.classList.remove('hidden');
+      }
+
+      function closeDriveModal() {
+        els.driveModal.classList.add('hidden');
+      }
+
+      // Event Listeners
+      function bindEvents() {
+        // Drag & Drop + File Input
+        els.dropZone.addEventListener('click', () => els.pdfFileInput.click());
+        els.pdfFileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            handlePdfFile(e.target.files[0]);
+          }
+        });
+
+        ['dragenter', 'dragover'].forEach((evtName) => {
+          els.dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            els.dropZone.classList.add('dropzone-active');
+          });
+        });
+
+        ['dragleave', 'drop'].forEach((evtName) => {
+          els.dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            els.dropZone.classList.remove('dropzone-active');
+          });
+        });
+
+        els.dropZone.addEventListener('drop', (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files[0]) {
+            handlePdfFile(files[0]);
+          }
+        });
+
+        els.clearPdfBtn.addEventListener('click', clearPdfSelection);
+
+        // Drive Actions
+        els.uploadToDriveBtn.addEventListener('click', uploadCurrentPdfToDrive);
+        els.openDriveFolderBtn.addEventListener('click', () => {
+          const url = (driveSettings.folderUrl || '').trim() || 'https://drive.google.com/';
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
+
+        // Drive Settings Modal
+        els.openDriveSettingsBtn.addEventListener('click', openDriveModal);
+        els.closeDriveModalBtn.addEventListener('click', closeDriveModal);
+        els.cancelDriveModalBtn.addEventListener('click', closeDriveModal);
+        els.saveDriveSettingsBtn.addEventListener('click', () => {
+          driveSettings.folderUrl = els.driveFolderUrlInput.value.trim() || 'https://drive.google.com/';
+          driveSettings.clientId = els.driveClientIdInput.value.trim();
+          driveSettings.folderId = els.driveFolderIdInput.value.trim();
+          saveDriveSettings();
+          closeDriveModal();
+          showToast('บันทึกการตั้งค่า Google Drive แล้ว', 'success');
+        });
+
+        // Form Events
+        els.trackingForm.addEventListener('submit', handleFormSubmit);
+        els.resetFormBtn.addEventListener('click', resetForm);
+        els.cancelEditBtn.addEventListener('click', resetForm);
+
+        // Search & Filters
+        els.searchInput.addEventListener('input', renderAll);
+        els.filterStatus.addEventListener('change', renderAll);
+        els.filterFiscalYear.addEventListener('change', renderAll);
+
+        // Table & Card Delegation
+        [els.desktopTableBody, els.mobileCardList].forEach((container) => {
+          container.addEventListener('change', (e) => {
+            const select = e.target.closest('.status-select');
+            if (select) {
+              updateRecordStatus(select.dataset.statusId, select.value);
+            }
+          });
+          container.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('.edit-btn');
+            if (editBtn) {
+              startEditRecord(editBtn.dataset.editId);
+              return;
+            }
+            const delBtn = e.target.closest('.delete-btn');
+            if (delBtn) {
+              promptDeleteRecord(delBtn.dataset.deleteId);
+            }
+          });
+        });
+
+        // Delete Modal
+        els.cancelDeleteBtn.addEventListener('click', () => {
+          pendingDeleteId = null;
+          els.deleteModal.classList.add('hidden');
+        });
+        els.confirmDeleteBtn.addEventListener('click', confirmDelete);
+
+        // Exports
+        els.exportCsvBtn.addEventListener('click', exportCsv);
+        els.exportJsonBtn.addEventListener('click', exportJson);
+        els.exportTxtBtn.addEventListener('click', exportTitlesTxt);
+      }
+
+      // Initialize App
+      loadStorage();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
